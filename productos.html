@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto | Sabores Tradicionales de Costa Rica</title>
+  <link rel="stylesheet" href="sy/productos.css">
+  <link rel="stylesheet" href="sy/style.css">
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <header>
+    <h1>El país del sabor</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html#inicio">Inicio</a></li>
+        <li><a href="Sobre Nosotros.html">Sobre Nosotros</a></li>
+        <li><a href="productos.html">Comidas Típicas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="ubicacion.html">Ubicación</a></li>
+        
+      </ul>
+    </nav>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Buscar platillos..." aria-label="Buscar">
+      <select id="sort" aria-label="Ordenar">
+        <option value="default">Ordenar</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+        <option value="name-asc">Nombre A→Z</option>
+      </select>
+      <button id="cartToggle" class="cart-btn" aria-label="Abrir carrito">
+        🍽️ <span id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="products" id="products">
+      <!-- Productos se cargarán dinámicamente con JS -->
+    </section>
+
+   
+
+    <aside class="cart" id="cart" aria-hidden="true">
+      <div class="cart-header">
+        <h3>Tu pedido</h3>
+        <button id="closeCart" aria-label="Cerrar carrito">✕</button>
+      </div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-summary">
+        <div class="subtotal">Total: <strong id="subtotal">₡0</strong></div>
+        <button id="checkoutBtn" class="btn primary">Realizar pedido</button>
+         <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button id="closeModal" class="modal-close">✕</button>
+      <h2>Confirmar pedido</h2>
+      <p id="orderSummary"></p>
+      <button id="confirmOrder" class="btn primary">Confirmar</button>
+    </div>
+  </div>
+
+      </div>
+    </aside>
+  </main>
+
+  
+
+
+  
+
+  <footer class="site-footer">
+      <p>© <span id="year"></span> whitnny</p>
+  </footer>
+  <script>
+    const productos = [
+  { nombre: "Gallo Pinto", precio: 350, imagen: "images/gallo_pinto.jpg" },
+  { nombre: "Casado", precio: 500, imagen: "images/casado.jpg" },
+  { nombre: "Arroz con Pollo", precio: 600, imagen: "images/arroz_pollo.jpg" },
+  { nombre: "Olla de Carne", precio: 700, imagen: "images/olla_carne.jpg" },
+  { nombre: "Chifrijo", precio: 450, imagen: "images/chifrijo.jpg" },
+  { nombre: "Sopa Negra", precio: 300, imagen: "images/sopa_negra.jpg" },
+  { nombre: "Ceviche", precio: 550, imagen: "images/ceviche.jpg" },
+  { nombre: "Patacones", precio: 250, imagen: "images/patacones.jpg" },
+  { nombre: "Tamales", precio: 350, imagen: "images/tamales.jpg" },
+  { nombre: "Empanadas", precio: 200, imagen: "images/empanadas.jpg" },
+  { nombre: "Pan de Maíz", precio: 150, imagen: "images/pan_maiz.jpg" },
+  { nombre: "Picadillo", precio: 400, imagen: "images/picadillo.jpg" },
+  { nombre: "Vigorón", precio: 500, imagen: "images/vigoron.jpg" },
+  { nombre: "Ensalada de Palmito", precio: 450, imagen: "images/ensalada_palmito.jpg" },
+  { nombre: "Arroz con Leche", precio: 200, imagen: "images/arroz_leche.jpg" },
+  { nombre: "Tres Leches", precio: 250, imagen: "images/tres_leches.jpg" },
+  { nombre: "Chorreadas", precio: 200, imagen: "images/chorreadas.jpg" },
+  { nombre: "Gallina en Salsa", precio: 650, imagen: "images/gallina_salsa.jpg" },
+  { nombre: "Fresco de Cebada", precio: 150, imagen: "images/fresco_cebada.jpg" },
+  { nombre: "Fricase de Pollo", precio: 600, imagen: "images/fricase_pollo.jpg" }
+];
+
+const container = document.getElementById("products");
+
+// Mostrar productos
+function mostrarProductos(lista) {
+  container.innerHTML = "";
+  lista.forEach(prod => {
+    const div = document.createElement("div");
+    div.className = "producto";
+    div.innerHTML = `
+      <img src="${prod.imagen}" alt="${prod.nombre}">
+      <div class="producto-info">
+        <h3>${prod.nombre}</h3>
+        <span>₡${prod.precio}</span>
+        <button class="add-to-cart" data-nombre="${prod.nombre}" data-precio="${prod.precio}">Agregar</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// Funciones del carrito
+let cart = [];
+
+function actualizarCarrito() {
+  const cartItems = document.getElementById("cartItems");
+  const subtotalEl = document.getElementById("subtotal");
+  cartItems.innerHTML = "";
+  let subtotal = 0;
+
+  cart.forEach(item => {
+    subtotal += item.precio * item.cantidad;
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      ${item.nombre} x ${item.cantidad} - ₡${item.precio * item.cantidad}
+      <button class="remove-item" data-nombre="${item.nombre}">✕</button>
+    `;
+    cartItems.appendChild(div);
+  });
+
+  subtotalEl.textContent = `₡${subtotal}`;
+  document.getElementById("cartCount").textContent = cart.reduce((acc, i) => acc + i.cantidad, 0);
+}
+
+// Eventos
+document.addEventListener("click", e => {
+  if (e.target.classList.contains("add-to-cart")) {
+    const nombre = e.target.dataset.nombre;
+    const precio = parseInt(e.target.dataset.precio);
+    const itemExistente = cart.find(i => i.nombre === nombre);
+    if (itemExistente) {
+      itemExistente.cantidad += 1;
+    } else {
+      cart.push({ nombre, precio, cantidad: 1 });
+    }
+    actualizarCarrito();
+  }
+
+  if (e.target.id === "cartToggle") {
+    document.getElementById("cart").setAttribute("aria-hidden", "false");
+  }
+
+  if (e.target.id === "closeCart") {
+    document.getElementById("cart").setAttribute("aria-hidden", "true");
+  }
+
+  if (e.target.classList.contains("remove-item")) {
+    const nombre = e.target.dataset.nombre;
+    cart = cart.filter(i => i.nombre !== nombre);
+    actualizarCarrito();
+  }
+
+  if (e.target.id === "checkoutBtn") {
+    document.getElementById("modal").setAttribute("aria-hidden", "false");
+    const resumen = cart.map(i => `${i.nombre} x ${i.cantidad}`).join(", ");
+    document.getElementById("orderSummary").textContent = resumen || "No hay productos en el carrito";
+  }
+
+  if (e.target.id === "closeModal") {
+    document.getElementById("modal").setAttribute("aria-hidden", "true");
+  }
+
+  if (e.target.id === "confirmOrder") {
+    alert("Pedido confirmado, ¡gracias por su compra!");
+    cart = [];
+    actualizarCarrito();
+    document.getElementById("modal").setAttribute("aria-hidden", "true");
+  }
+});
+
+// Inicialización
+mostrarProductos(productos);
+document.getElementById("year").textContent = new Date().getFullYear();
+
+
+
+
+
+  </script>
+
+  <script src="script.js/productos.js"></script>
+</body>
+</html>
+
